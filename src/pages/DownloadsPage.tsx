@@ -3,6 +3,7 @@ import {
   Check,
   CircleAlert,
   CircleStop,
+  Copy,
   DownloadCloud,
   FolderOpen,
   Gauge,
@@ -20,6 +21,7 @@ interface DownloadsPageProps {
   onRetry: (task: DownloadTask) => void;
   onCancel: (task: DownloadTask) => void;
   onClear: () => void;
+  onNotify: (tone: "success" | "warning", title: string, message: string) => void;
 }
 
 export function DownloadsPage({
@@ -27,6 +29,7 @@ export function DownloadsPage({
   onRetry,
   onCancel,
   onClear,
+  onNotify,
 }: DownloadsPageProps) {
   const { t } = useI18n();
   const active = downloads.filter(
@@ -86,6 +89,7 @@ export function DownloadsPage({
                 key={task.id}
                 onRetry={onRetry}
                 onCancel={onCancel}
+                onNotify={onNotify}
               />
             ))}
           </div>
@@ -110,6 +114,7 @@ export function DownloadsPage({
                 key={task.id}
                 onRetry={onRetry}
                 onCancel={onCancel}
+                onNotify={onNotify}
               />
             ))}
           </div>
@@ -135,12 +140,25 @@ function DownloadRow({
   task,
   onRetry,
   onCancel,
+  onNotify,
 }: {
   task: DownloadTask;
   onRetry: (task: DownloadTask) => void;
   onCancel: (task: DownloadTask) => void;
+  onNotify: DownloadsPageProps["onNotify"];
 }) {
   const { locale, t } = useI18n();
+  async function copyError() {
+    if (!task.error?.trim()) return;
+    try {
+      await navigator.clipboard.writeText(task.error);
+    } catch {
+      onNotify("warning", t("downloads.copyFailed"), t("downloads.clipboardUnavailable"));
+      return;
+    }
+    onNotify("success", t("downloads.errorCopied"), task.name);
+  }
+
   const done = task.status === "done";
   const failed = task.status === "error";
   const cancelled = task.status === "cancelled";
@@ -226,13 +244,25 @@ function DownloadRow({
           <FolderOpen size={17} />
         </button>
       ) : failed || cancelled ? (
-        <button
-          className="toolbar-icon"
-          aria-label={t("downloads.retry")}
-          onClick={() => onRetry(task)}
-        >
-          <RotateCcw size={17} />
-        </button>
+        <div className="download-row__controls">
+          <button
+            className="toolbar-icon"
+            aria-label={t("downloads.copyError")}
+            title={t("downloads.copyError")}
+            disabled={!task.error?.trim()}
+            onClick={copyError}
+          >
+            <Copy size={17} />
+          </button>
+          <button
+            className="toolbar-icon"
+            aria-label={t("downloads.retry")}
+            title={t("downloads.retry")}
+            onClick={() => onRetry(task)}
+          >
+            <RotateCcw size={17} />
+          </button>
+        </div>
       ) : (
         <div className="download-row__controls">
           <span className="download-row__state">

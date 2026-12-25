@@ -4263,7 +4263,12 @@ kbd {
   gap: 14px;
 }
 
+.download-row__heading > div {
+  min-width: 0;
+}
+
 .download-row__heading h3 {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 13px;
 }
