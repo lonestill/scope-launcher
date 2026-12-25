@@ -1361,6 +1361,7 @@ export default function App() {
       case "downloads":
         return (
           <DownloadsPage
+            onNotify={notify}
             downloads={state.downloads}
             onRetry={(task) => void retryDownload(task)}
             onCancel={(task) => void cancelDownload(task)}
